@@ -4,19 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clarence Joseph Castro | Software Developer Portfolio</title>
-    <meta name="description" content="Portfolio of Clarence Joseph Baroja Castro, a full-stack developer specializing in Django, and React." />
-    <meta property="og:title" content="Clarence Castro | Software Developer" />
-    <meta property="og:description" content="Full-stack developer portfolio showcasing projects, skills, and achievements." />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark' } catch {}
+    </script>
+    <link rel="canonical" href="https://castroclarence.github.io/" />
+    <title>Clarence Joseph Castro | Application Support Engineer</title>
+    <meta name="description" content="Clarence Joseph Castro, Application Support Engineer: L2 SaaS support, REST API and webhook troubleshooting, SSO/OAuth, integrations, Datadog, SQL and Python. Experience, skills and projects." />
+    <meta property="og:title" content="Clarence Joseph Castro | Application Support Engineer" />
+    <meta property="og:description" content="Application Support Engineer specializing in L2 SaaS support, API and integration troubleshooting, and customer workarounds." />
     <meta property="og:type" content="website" />
     <meta name="author" content="Clarence Joseph Castro" />
-    <meta name="keywords" content="Clarence Joseph Castro, Clarence Castro, ClarenceCastro, Clarence Joseph B. Castro, Clarence Joseph Baroja Castro, Software Developer, Portfolio" />
+    <meta name="keywords" content="Clarence Joseph Castro, Clarence Castro, Application Support Engineer, Technical Support Engineer, L2 Support, SaaS Support, REST API, Webhooks, SAML SSO, OAuth, Datadog, SQL, Python, Portfolio" />
     <meta property="og:url" content="https://castroclarence.github.io/" />
     <meta property="og:image" content="https://castroclarence.github.io/logo.png" />
     <meta property="og:image:alt" content="Clarence Joseph Castro Portfolio Logo" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
     <script type="application/ld+json">
     {
@@ -34,7 +40,11 @@
         "https://www.linkedin.com/in/clarence-joseph-castro/",
         "https://github.com/CastroClarence"
       ],
-      "jobTitle": "Software Developer",
+      "jobTitle": "Application Support Engineer",
+      "worksFor": { "@type": "Organization", "name": "Elavize" },
+      "email": "mailto:castroclarenceb@gmail.com",
+      "address": { "@type": "PostalAddress", "addressLocality": "San Jose", "addressRegion": "Batangas", "addressCountry": "PH" },
+      "knowsAbout": ["Application Support", "Technical Support", "REST APIs", "Webhooks", "SAML SSO", "OAuth 2.0", "Datadog", "SQL", "PostgreSQL", "Python", "Django", "React"],
       "image": "https://castroclarence.github.io/logo.png"
     }
     </script>
