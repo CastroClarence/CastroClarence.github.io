@@ -33,7 +33,7 @@ function App() {
           className="photo"
           src={photo1x}
           srcSet={`${photo1x} 1x, ${photo2x} 2x`}
-          alt={`Portrait of ${profile.name}`}
+          alt="Clarence Castro, Application Support Engineer"
           width={192}
           height={179}
           fetchPriority="high"

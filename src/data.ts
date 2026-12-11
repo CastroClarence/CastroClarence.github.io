@@ -13,7 +13,7 @@ export const profile = {
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/clarence-joseph-castro/', display: 'linkedin.com/in/clarence-joseph-castro' },
   ],
   summary:
-    'Application Support Engineer providing L2 technical support for an enterprise SaaS incident management and workflow automation platform. I troubleshoot REST APIs, webhooks, third-party integrations and SSO/OAuth authentication, investigate issues with Datadog, Bugsnag, Honeycomb and SQL, and work with Engineering to reproduce and resolve defects. A Magna Cum Laude BSIT graduate, I also use AI tools to build custom scripts and workarounds for customers.',
+    "I'm Clarence Castro, an Application Support Engineer providing L2 technical support for an enterprise SaaS incident management and workflow automation platform. I troubleshoot REST APIs, webhooks, third-party integrations and SSO/OAuth authentication, investigate issues with Datadog, Bugsnag, Honeycomb and SQL, and work with Engineering to reproduce and resolve defects. A Magna Cum Laude BSIT graduate, I also use AI tools to build custom scripts and workarounds for customers.",
 }
 
 export type Img = { thumb: string; full: string; width: number; height: number; alt: string }
