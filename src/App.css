@@ -155,7 +155,6 @@ li {
   }
 
   .sections {
-    scroll-target-group: auto;
     display: flex;
     gap: 0.25rem;
     margin: 0 0 0 auto;
@@ -180,7 +179,7 @@ li {
     }
 
     /* Active section: color plus a background, so it is not signalled by color alone */
-    &:is(:target-current, .target-current) {
+    &.target-current {
       color: var(--ink);
       background: color-mix(in oklch, var(--accent) 14%, transparent);
       font-weight: 600;
@@ -223,6 +222,35 @@ li {
   }
   .site-nav .sections {
     margin-inline-start: 0;
+    position: relative;
+    /* Fade the clipped edge(s) so it is clear the links scroll sideways. */
+    --fade-start: 0px;
+    --fade-end: 1.5rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+}
+
+/* Where scroll-driven animations exist, show each fade only while there is more to scroll that way. */
+@supports (animation-timeline: scroll()) {
+  @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @keyframes nav-fade {
+    from { --fade-start: 0px; --fade-end: 1.5rem; }
+    10% { --fade-start: 1.5rem; }
+    90% { --fade-end: 1.5rem; }
+    to { --fade-start: 1.5rem; --fade-end: 0px; }
+  }
+  @media (max-width: 40rem) {
+    .site-nav .sections {
+      animation: nav-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 }
 

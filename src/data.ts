@@ -55,7 +55,7 @@ export const experience: Job[] = [
     start: { label: 'Oct 2025', iso: '2025-10' },
     end: null,
     details: [
-      'L2 technical support for FireHydrant, an enterprise SaaS platform for incident management, alerting and workflow automation.',
+      'L2 technical support for FireHydrant, an enterprise SaaS platform for incident management, alerting and workflow automation, maintaining a 100% CSAT score.',
       'Investigate complex application issues through log analysis, exception monitoring, REST API testing and SQL queries.',
       'Troubleshoot REST API, webhook and authentication failures, including SAML SSO, OAuth 2.0, Microsoft Entra ID and RBAC.',
       'Debug integrations with Slack, Microsoft Teams, Jira, Zoom, PagerDuty and Freshservice.',
@@ -71,10 +71,15 @@ export const experience: Job[] = [
     org: 'Batangas State University',
     start: null,
     end: null,
-    details: [],
+    details: [
+      'Developed a web and mobile application using React and Flutter.',
+      'Integrated the front end with RESTful APIs.',
+      'Collaborated with a cross-functional development team to meet sprint goals on schedule.',
+      'Used Git and CI/CD pipelines for version control and deployment.',
+    ],
     url: 'https://caist.batstateu.edu.ph/behind-the-code/select/clarence-joseph-b.-castro',
     linkLabel: 'Read the feature',
-    tech: ['React', 'TypeScript', 'Flutter', 'REST API', 'JWT'],
+    tech: ['React', 'TypeScript', 'Flutter', 'REST API', 'JWT', 'Git', 'CI/CD'],
   },
 ]
 

@@ -8,40 +8,48 @@ const sections = [
   { id: 'certifications', label: 'Certifications' },
 ]
 
-// Highlights the link for the section in view. Uses CSS scroll-target-group where supported,
-// with an IntersectionObserver fallback; aria-current mirrors the state for screen readers.
+// Highlights the link for the section in view: the last section whose top has passed the upper
+// third of the viewport, or the last section once the page is scrolled to the bottom (so short
+// final sections still get highlighted). aria-current mirrors the state for screen readers.
 function useScrollSpy() {
   useEffect(() => {
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav .sections a')]
-    const setCurrent = (current: Element | null) =>
-      links.forEach((l) => {
-        if (l === current) l.setAttribute('aria-current', 'true')
+    const targets = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el)
+    let frame = 0
+    let currentIndex = -2
+
+    const update = () => {
+      frame = 0
+      const line = innerHeight / 3
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+      let index = -1
+      if (atBottom) index = targets.length - 1
+      else targets.forEach((t, i) => t.getBoundingClientRect().top <= line && (index = i))
+      if (index === currentIndex) return
+      currentIndex = index
+      links.forEach((l, i) => {
+        const on = i === index
+        l.classList.toggle('target-current', on)
+        if (on) l.setAttribute('aria-current', 'true')
         else l.removeAttribute('aria-current')
       })
-
-    if (CSS.supports('scroll-target-group: auto')) {
-      const sync = () => setCurrent(document.querySelector('.site-nav .sections a:target-current'))
-      sync()
-      document.addEventListener('scrollend', sync)
-      return () => document.removeEventListener('scrollend', sync)
+      // Keep the active link visible in the horizontally scrolling mobile nav.
+      const active = links[index]
+      const list = active?.closest('ul')
+      if (active && list && list.scrollWidth > list.clientWidth) {
+        list.scrollTo({ left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' })
+      }
     }
+    const onScroll = () => (frame ||= requestAnimationFrame(update))
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          const link = links.find((l) => l.hash === `#${entry.target.id}`) ?? null
-          links.forEach((l) => l.classList.toggle('target-current', l === link))
-          setCurrent(link)
-        }
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
+    update()
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('scroll', onScroll)
+      removeEventListener('resize', onScroll)
+    }
   }, [])
 }
 
