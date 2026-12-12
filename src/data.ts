@@ -7,6 +7,8 @@ export const profile = {
   name: 'Clarence Joseph Castro',
   title: 'Application Support Engineer',
   location: 'San Jose, Batangas, Philippines',
+  // Status badge in the hero. tone: 'open' (green, available) or 'busy' (amber, engaged).
+  status: { label: 'Currently on contract', tone: 'busy' as 'open' | 'busy' },
   email: 'castroclarenceb@gmail.com',
   links: [
     { label: 'GitHub', url: 'https://github.com/CastroClarence', display: 'github.com/CastroClarence' },

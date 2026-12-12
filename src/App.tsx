@@ -39,6 +39,10 @@ function App() {
           fetchPriority="high"
         />
         <div>
+          <p className="status" data-tone={profile.status.tone}>
+            <span className="dot" aria-hidden="true" />
+            {profile.status.label}
+          </p>
           <h1>{profile.name}</h1>
           <p className="role">{profile.title}</p>
           <p className="location">{profile.location}</p>

@@ -279,6 +279,42 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+.status {
+  --tone: light-dark(oklch(58% 0.14 70), oklch(80% 0.14 80));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.6rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.55rem;
+  border: 1px solid color-mix(in oklch, var(--tone) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--tone) 12%, transparent);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+
+  &[data-tone='open'] {
+    --tone: light-dark(oklch(55% 0.15 150), oklch(78% 0.15 150));
+  }
+
+  .dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status .dot {
+    animation: status-pulse 2.4s ease-out infinite;
+  }
+  @keyframes status-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--tone) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 0.4rem transparent; }
+  }
+}
+
 .role {
   margin: 0.25rem 0 0;
   font-size: 1.2rem;
@@ -684,4 +720,10 @@ button.link {
   .reveal {
     animation: none;
   }
+}
+
+/* Status badge colors for browsers without light-dark() */
+@supports not (color: light-dark(white, black)) {
+  .status { --tone: oklch(65% 0.14 75); }
+  .status[data-tone='open'] { --tone: oklch(62% 0.15 150); }
 }
