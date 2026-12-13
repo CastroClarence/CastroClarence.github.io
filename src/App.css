@@ -216,41 +216,155 @@ li {
   .to-light { display: initial; }
 }
 
+/* ---------- Mobile menu button and drawer ---------- */
+.menu-button {
+  display: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
 @media (max-width: 40rem) {
-  .site-nav .brand {
+  .site-nav .inner {
+    justify-content: space-between;
+  }
+  .site-nav .inner > .brand,
+  .site-nav .inner > .sections {
     display: none;
   }
-  .site-nav .sections {
-    margin-inline-start: 0;
-    position: relative;
-    /* Fade the clipped edge(s) so it is clear the links scroll sideways. */
-    --fade-start: 0px;
-    --fade-end: 1.5rem;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--fade-start),
-      #000 calc(100% - var(--fade-end)),
-      transparent
-    );
+  .menu-button {
+    display: grid;
   }
 }
 
-/* Where scroll-driven animations exist, show each fade only while there is more to scroll that way. */
-@supports (animation-timeline: scroll()) {
-  @property --fade-start { syntax: '<length>'; inherits: false; initial-value: 0px; }
-  @property --fade-end { syntax: '<length>'; inherits: false; initial-value: 0px; }
-  @keyframes nav-fade {
-    from { --fade-start: 0px; --fade-end: 1.5rem; }
-    10% { --fade-start: 1.5rem; }
-    90% { --fade-end: 1.5rem; }
-    to { --fade-start: 1.5rem; --fade-end: 0px; }
+.drawer {
+  --drawer-width: min(18rem, 80dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+
+  &::backdrop {
+    background: oklch(10% 0.01 260);
+    opacity: calc(var(--drawer-backdrop) / 2);
   }
-  @media (max-width: 40rem) {
-    .site-nav .sections {
-      animation: nav-fade linear both;
-      animation-timeline: scroll(self inline);
+}
+
+.drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+
+  &::after {
+    content: '';
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  height: 100svh;
+  padding: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-inline-end: 1px solid var(--rule);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+  }
+
+  .brand {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .drawer-close {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .sections {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sections a {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    border-radius: 0.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 1.05rem;
+
+    &.target-current {
+      color: var(--ink);
+      background: color-mix(in oklch, var(--accent) 14%, transparent);
+      font-weight: 600;
     }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+  .drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+  .drawer-scroller {
+    scroll-timeline: --drawer-fade x;
   }
 }
 
@@ -595,16 +709,20 @@ h3 {
     border-radius: 0.5rem;
   }
 
-  form {
+  .bar {
     display: flex;
     justify-content: flex-end;
     margin-block-end: 0.5rem;
   }
 
   .close {
-    padding: 0.3rem 0.8rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: 50%;
     background: var(--paper);
     color: var(--ink);
     font: inherit;
@@ -619,7 +737,59 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: oklch(10% 0.01 260 / 0.7);
+}
+
+/* Viewer open/close transition. data-closing drives the exit where display/overlay
+   can't be transitioned (see lib/topLayer.ts). */
+.viewer {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.94);
+  }
+
+  &::backdrop {
+    background-color: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.viewer:is([open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.94);
+    }
+  }
+
+  &::backdrop {
+    background-color: oklch(10% 0.01 260 / 0.7);
+
+    @starting-style {
+      background-color: transparent;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer,
+  .viewer::backdrop {
+    transition-duration: 0.1s;
+  }
 }
 
 /* ---------- Scroll reveal (progressive enhancement) ---------- */

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 const sections = [
   { id: 'about', label: 'About' },
@@ -8,12 +8,12 @@ const sections = [
   { id: 'certifications', label: 'Certifications' },
 ]
 
-// Highlights the link for the section in view: the last section whose top has passed the upper
+// Highlights the links (desktop list and mobile drawer) for the section in view: the last section whose top has passed the upper
 // third of the viewport, or the last section once the page is scrolled to the bottom (so short
 // final sections still get highlighted). aria-current mirrors the state for screen readers.
 function useScrollSpy() {
   useEffect(() => {
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav .sections a')]
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav .sections a, .drawer .sections a')]
     const targets = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el)
     let frame = 0
     let currentIndex = -2
@@ -27,18 +27,13 @@ function useScrollSpy() {
       else targets.forEach((t, i) => t.getBoundingClientRect().top <= line && (index = i))
       if (index === currentIndex) return
       currentIndex = index
-      links.forEach((l, i) => {
-        const on = i === index
+      const hash = index >= 0 ? `#${targets[index].id}` : ''
+      links.forEach((l) => {
+        const on = l.hash === hash
         l.classList.toggle('target-current', on)
         if (on) l.setAttribute('aria-current', 'true')
         else l.removeAttribute('aria-current')
       })
-      // Keep the active link visible in the horizontally scrolling mobile nav.
-      const active = links[index]
-      const list = active?.closest('ul')
-      if (active && list && list.scrollWidth > list.clientWidth) {
-        list.scrollTo({ left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' })
-      }
     }
     const onScroll = () => (frame ||= requestAnimationFrame(update))
 
@@ -51,6 +46,121 @@ function useScrollSpy() {
       removeEventListener('resize', onScroll)
     }
   }, [])
+}
+
+// Mobile navigation drawer: a modal <dialog> whose sheet is a scroll-snap stop, so it can be
+// swiped closed natively; an IntersectionObserver closes the dialog once the sheet has left.
+function MobileMenu() {
+  const drawerRef = useRef<HTMLDialogElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLElement>(null)
+  const openRef = useRef<HTMLButtonElement>(null)
+
+  const closeDrawer = () => {
+    const scroller = scrollerRef.current
+    if (scroller) scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' })
+  }
+
+  const openDrawer = async () => {
+    const drawer = drawerRef.current
+    const scroller = scrollerRef.current
+    if (!drawer || !scroller) return
+    drawer.showModal()
+    if (!CSS.supports('scroll-initial-target', 'nearest')) {
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' })
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    }
+    scroller.scrollTo({ left: 0, behavior: 'auto' })
+  }
+
+  useEffect(() => {
+    const drawer = drawerRef.current!
+    const scroller = scrollerRef.current!
+    const sheet = sheetRef.current!
+    const openBtn = openRef.current!
+
+    const visibleThreshold = 1 / innerWidth
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1)!
+        if (!drawer.open) return
+        if (entry.intersectionRatio < visibleThreshold) {
+          drawer.close()
+          openBtn.setAttribute('aria-expanded', 'false')
+        }
+        if (entry.intersectionRatio === 1) openBtn.setAttribute('aria-expanded', 'true')
+      },
+      { root: drawer, threshold: [visibleThreshold, 1] },
+    )
+    observer.observe(sheet)
+
+    // Tap on the dimmed area (inside the dialog, outside the sheet) closes it.
+    const onClick = (e: MouseEvent) => {
+      if (!sheet.contains(e.target as Node)) closeDrawer()
+    }
+    const onCancel = (e: Event) => {
+      if (!e.cancelable) return
+      e.preventDefault()
+      closeDrawer()
+    }
+    drawer.addEventListener('click', onClick)
+    drawer.addEventListener('cancel', onCancel)
+
+    // Backdrop fade fallback for browsers without scroll-driven animations.
+    const onScroll = () => drawer.style.setProperty('--drawer-backdrop', String(1 - scroller.scrollLeft / sheet.offsetWidth))
+    const fallback = !CSS.supports('animation-timeline: scroll()')
+    if (fallback) scroller.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      observer.disconnect()
+      drawer.removeEventListener('click', onClick)
+      drawer.removeEventListener('cancel', onCancel)
+      if (fallback) scroller.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  return (
+    <>
+      <button
+        ref={openRef}
+        type="button"
+        className="menu-button"
+        aria-expanded="false"
+        aria-controls="drawer"
+        onClick={openDrawer}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span className="visually-hidden">Menu</span>
+      </button>
+      <dialog ref={drawerRef} className="drawer" id="drawer" aria-label="Site navigation">
+        <div ref={scrollerRef} className="drawer-scroller">
+          <nav ref={sheetRef} className="drawer-sheet" aria-label="Sections">
+            <div className="drawer-head">
+              <a className="brand" href="#top" onClick={closeDrawer}>
+                Clarence Castro
+              </a>
+              <button type="button" className="drawer-close" aria-label="Close menu" autoFocus onClick={closeDrawer}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                  <path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            <ul className="sections">
+              {sections.map((s) => (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} onClick={closeDrawer}>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </dialog>
+    </>
+  )
 }
 
 // Two-state toggle: follows the system by default; an override is stored only when it differs from the system.
@@ -99,6 +209,7 @@ export default function Nav({ name }: { name: string }) {
   return (
     <nav className="site-nav" aria-label="Sections">
       <div className="inner">
+        <MobileMenu />
         <a className="brand" href="#top">
           {name}
         </a>
