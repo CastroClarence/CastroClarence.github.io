@@ -1,5 +1,7 @@
 import cs50Thumb from './assets/images/CS50W-560.jpg'
 import cs50Full from './assets/images/CS50W-1400.jpg'
+import reactThumb from './assets/images/ReactBasics-560.jpg'
+import reactFull from './assets/images/ReactBasics-1380.jpg'
 
 // All resume content lives here, so updating the site means editing this file only.
 
@@ -126,6 +128,12 @@ export const certifications: { name: string; issuer: string; url: string | null;
     image: { thumb: cs50Thumb, full: cs50Full, width: 560, height: 432, alt: "CS50's Web Programming certificate" },
     skills: ['Django', 'Python', 'JavaScript', 'HTML', 'CSS'],
   },
-  { name: 'React Basics', issuer: 'Meta / Coursera', url: null, image: null, skills: ['React', 'JavaScript', 'JSX'] },
+  {
+    name: 'React Basics',
+    issuer: 'Meta / Coursera',
+    url: 'https://coursera.org/verify/IXKSCIZYW86F',
+    image: { thumb: reactThumb, full: reactFull, width: 560, height: 432, alt: 'Meta React Basics course certificate' },
+    skills: ['React', 'JavaScript', 'JSX'],
+  },
 ]
 
